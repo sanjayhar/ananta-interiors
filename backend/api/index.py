@@ -1,16 +1,14 @@
 import os
 import json
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse
 
-# For Vercel serverless, we use a simpler approach
-# In production, use FastAPI with proper ASGI setup
-
+# ── Optional imports ──
 try:
-    from anthropic import Anthropic
-    HAS_ANTHROPIC = True
+    import google.generativeai as genai
+    HAS_GEMINI = True
 except ImportError:
-    HAS_ANTHROPIC = False
+    HAS_GEMINI = False
 
 try:
     from supabase import create_client
@@ -18,22 +16,20 @@ try:
 except ImportError:
     HAS_SUPABASE = False
 
-# Load environment variables
-ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+# ── Load environment variables ──
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 
-# Initialize clients
-anthropic_client = None
+# ── Initialize clients ──
+gemini_model = None
 supabase_client = None
 
-if HAS_ANTHROPIC and ANTHROPIC_API_KEY:
-    anthropic_client = Anthropic(api_key=ANTHROPIC_API_KEY)
-
-if HAS_SUPABASE and SUPABASE_URL and SUPABASE_KEY:
-    supabase_client = create_client(SUPABASE_URL, SUPABASE_KEY)
-
-SYSTEM_PROMPT = """You are a warm, professional design consultant for Ananta Interiors, a premium interior design company based in India. You help potential clients learn about our services and guide them toward booking a consultation.
+if HAS_GEMINI and GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
+    gemini_model = genai.GenerativeModel(
+        model_name="gemini-2.0-flash",
+        system_instruction="""You are a warm, professional design consultant for Ananta Interiors, a premium interior design company based in India. You help potential clients learn about our services and guide them toward booking a consultation.
 
 Key information about Ananta Interiors:
 - Founded in 2010, based in Bengaluru with projects across India
@@ -54,35 +50,39 @@ Guidelines:
 - If asked about specific prices, give ranges and suggest a consultation for exact quotes
 - Be enthusiastic about Indian design heritage and craftsmanship
 - Keep responses concise but informative (2-3 paragraphs max)"""
+    )
+
+if HAS_SUPABASE and SUPABASE_URL and SUPABASE_KEY:
+    supabase_client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 
 def handle_chat(body):
-    """Handle chat messages using Claude API."""
+    """Handle chat messages using Google Gemini API."""
     messages = body.get("messages", [])
-    
+
     if not messages:
         return {"error": "No messages provided"}, 400
 
-    if not anthropic_client:
+    if not gemini_model:
         # Fallback response when API key is not configured
         return get_fallback_response(messages[-1].get("content", ""))
 
     try:
-        # Filter to only user and assistant messages for Claude
-        filtered = [
-            {"role": m["role"], "content": m["content"]}
-            for m in messages
-            if m["role"] in ("user", "assistant")
-        ]
+        # Build Gemini chat history
+        history = []
+        for m in messages[:-1]:
+            if m["role"] == "user":
+                history.append({"role": "user", "parts": [m["content"]]})
+            elif m["role"] == "assistant":
+                history.append({"role": "model", "parts": [m["content"]]})
 
-        response = anthropic_client.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=512,
-            system=SYSTEM_PROMPT,
-            messages=filtered,
-        )
+        chat = gemini_model.start_chat(history=history)
 
-        return {"response": response.content[0].text}, 200
+        # Send the latest user message
+        last_message = messages[-1].get("content", "")
+        response = chat.send_message(last_message)
+
+        return {"response": response.text}, 200
     except Exception as e:
         return {"error": str(e)}, 500
 
@@ -110,9 +110,9 @@ def handle_enquiry(body):
 
 
 def get_fallback_response(user_input):
-    """Provide fallback responses when Claude API is not available."""
+    """Provide fallback responses when API key is not available."""
     q = user_input.lower()
-    
+
     if any(w in q for w in ["price", "cost", "budget", "rate", "charge"]):
         resp = "Our projects typically range from ₹8 lakhs for a single room makeover to ₹50 lakhs+ for full luxury home interiors. Modular kitchens start from ₹3.5 lakhs. Every project is unique, so we'd love to provide a personalised quote after understanding your vision. Shall I help you schedule a free consultation?"
     elif "vastu" in q:
@@ -130,9 +130,6 @@ def get_fallback_response(user_input):
 
 
 # ── Vercel Serverless Handler ──
-# This works as a Vercel Python serverless function
-
-from http.server import BaseHTTPRequestHandler
 
 class handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
