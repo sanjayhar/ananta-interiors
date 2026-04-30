@@ -1,0 +1,98 @@
+/* ======================================
+   DESIGN TOKENS — Ananta Interiors
+   ====================================== */
+
+:root {
+  /* ── Colors ── */
+  --color-burgundy: #6B1A2A;
+  --color-burgundy-deep: #4A1019;
+  --color-burgundy-light: #8B2A3A;
+  --color-gold: #C9A84C;
+  --color-gold-light: #D4BC6A;
+  --color-gold-dark: #A68A3A;
+  --color-ivory: #FAF3E0;
+  --color-ivory-dark: #F0E6CC;
+  --color-charcoal: #2D2D2D;
+  --color-charcoal-light: #3D3D3D;
+  --color-forest: #1B4332;
+  --color-forest-light: #2D6A4F;
+  --color-white: #FFFFFF;
+  --color-black: #111111;
+  --color-overlay: rgba(43, 43, 43, 0.7);
+  --color-overlay-light: rgba(107, 26, 42, 0.85);
+
+  /* ── Typography ── */
+  --font-heading: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Cormorant Garamond', Georgia, serif;
+
+  --fs-display: clamp(2.5rem, 5vw, 4.5rem);
+  --fs-h1: clamp(2rem, 4vw, 3.5rem);
+  --fs-h2: clamp(1.75rem, 3vw, 2.75rem);
+  --fs-h3: clamp(1.25rem, 2vw, 1.75rem);
+  --fs-h4: clamp(1.1rem, 1.5vw, 1.35rem);
+  --fs-body: clamp(1rem, 1.2vw, 1.2rem);
+  --fs-body-lg: clamp(1.1rem, 1.4vw, 1.35rem);
+  --fs-small: clamp(0.85rem, 1vw, 0.95rem);
+  --fs-xs: 0.8rem;
+
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --lh-tight: 1.2;
+  --lh-normal: 1.6;
+  --lh-relaxed: 1.8;
+
+  --ls-wide: 0.08em;
+  --ls-wider: 0.15em;
+  --ls-widest: 0.25em;
+
+  /* ── Spacing ── */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+  --space-5xl: 8rem;
+
+  /* ── Layout ── */
+  --container-max: 1200px;
+  --container-wide: 1400px;
+  --container-narrow: 800px;
+
+  /* ── Borders & Radius ── */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-full: 50%;
+
+  /* ── Shadows ── */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.16);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.2);
+  --shadow-gold: 0 4px 20px rgba(201, 168, 76, 0.3);
+  --shadow-burgundy: 0 4px 20px rgba(107, 26, 42, 0.3);
+
+  /* ── Transitions ── */
+  --transition-fast: 0.2s ease;
+  --transition-base: 0.3s ease;
+  --transition-slow: 0.5s ease;
+  --transition-spring: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ── Z-index ── */
+  --z-base: 1;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-navbar: 1000;
+  --z-overlay: 1500;
+  --z-modal: 2000;
+  --z-chat: 2500;
+  --z-whatsapp: 2400;
+}
