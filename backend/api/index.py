@@ -132,6 +132,17 @@ def get_fallback_response(user_input):
 # ── Vercel Serverless Handler ──
 
 class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self._send_cors_headers()
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        self.wfile.write(json.dumps({
+            "status": "ok",
+            "service": "Ananta Interiors API",
+            "endpoints": ["/api/chat", "/api/enquiry"]
+        }).encode())
+
     def do_OPTIONS(self):
         self.send_response(200)
         self._send_cors_headers()
