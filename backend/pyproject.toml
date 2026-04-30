@@ -1,0 +1,6 @@
+[project]
+name = "ananta-interiors-api"
+version = "1.0.0"
+description = "Ananta Interiors Backend API"
+requires-python = ">=3.9"
+dependencies = []
